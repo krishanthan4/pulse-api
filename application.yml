@@ -1,0 +1,5 @@
+spring:
+    datasource:{url: jdbc:mysql://localhost:3306/pulse, username: pulse, password: pulse}
+    jpa: {hibernate : {ddl-auto: validate}}
+    data: {redis: {host: localhost}}
+    threads: {virtual: {enabled: true}}
