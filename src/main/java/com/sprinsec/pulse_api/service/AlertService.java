@@ -7,7 +7,6 @@ import com.sprinsec.pulse_api.entity.Incident;
 import com.sprinsec.pulse_api.entity.Monitor;
 import com.sprinsec.pulse_api.repository.IncidentRepository;
 import com.sprinsec.pulse_api.repository.MonitorRepository;
-import com.sprinsec.pulse_api.util.WebhookSender;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

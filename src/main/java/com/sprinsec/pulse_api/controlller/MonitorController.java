@@ -4,13 +4,16 @@ import com.sprinsec.pulse_api.repository.IncidentRepository;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.sprinsec.pulse_api.DTO.CreateMonitorRequest;
-import com.sprinsec.pulse_api.DTO.MonitorResponse;
+import com.sprinsec.pulse_api.dto.CreateMonitorRequest;
+import com.sprinsec.pulse_api.dto.MonitorResponse;
 import com.sprinsec.pulse_api.entity.Incident;
 import com.sprinsec.pulse_api.entity.Monitor;
 import com.sprinsec.pulse_api.entity.MonitorStatus;
 import com.sprinsec.pulse_api.repository.MonitorRepository;
 import com.sprinsec.pulse_api.store.DeadlineStore;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -28,7 +31,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
-
+@Tag(name ="Monitors")
 @RestController
 public class MonitorController {
     
@@ -42,6 +45,7 @@ public class MonitorController {
         this.incidents = incidents;
     }
 
+    @Operation(summary = "create a monitor")
     @PostMapping("/api/monitors")
     @ResponseStatus(HttpStatus.CREATED)
     public MonitorResponse create(@Valid @RequestBody CreateMonitorRequest req) {
@@ -49,6 +53,8 @@ public class MonitorController {
         return MonitorResponse.from(repo.save(monitor));
     }
     
+    @Operation(summary = "Heartbeat ping from a job",
+           description = "Resets the deadline. Resolves any open incident.")
     @PostMapping("/ping/{token}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional

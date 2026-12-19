@@ -1,4 +1,4 @@
-package com.sprinsec.pulse_api.DTO;
+package com.sprinsec.pulse_api.dto;
 
 import org.hibernate.validator.constraints.URL;
 

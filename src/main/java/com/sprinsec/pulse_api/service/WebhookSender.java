@@ -1,4 +1,4 @@
-package com.sprinsec.pulse_api.util;
+package com.sprinsec.pulse_api.service;
 
 import java.time.Instant;
 import java.util.Map;
