@@ -1,13 +1,18 @@
 package com.sprinsec.pulse_api.controlller;
 
+import com.sprinsec.pulse_api.repository.IncidentRepository;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.sprinsec.pulse_api.DTO.CreateMonitorRequest;
 import com.sprinsec.pulse_api.DTO.MonitorResponse;
+import com.sprinsec.pulse_api.entity.Incident;
 import com.sprinsec.pulse_api.entity.Monitor;
+import com.sprinsec.pulse_api.entity.MonitorStatus;
 import com.sprinsec.pulse_api.repository.MonitorRepository;
+import com.sprinsec.pulse_api.store.DeadlineStore;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -27,16 +32,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RestController
 public class MonitorController {
     
+    private final IncidentRepository incidents;
     private final MonitorRepository repo;
+    private final DeadlineStore deadlines;
 
-    public MonitorController(MonitorRepository repo) {
+    public MonitorController(MonitorRepository repo, DeadlineStore deadlines, IncidentRepository incidents) {
         this.repo = repo;
+        this.deadlines = deadlines;
+        this.incidents = incidents;
     }
 
     @PostMapping("/api/monitors")
     @ResponseStatus(HttpStatus.CREATED)
     public MonitorResponse create(@Valid @RequestBody CreateMonitorRequest req) {
-        var monitor = new Monitor(req.name(),req.interval_seconds(),req.grace_seconds(),req.webhook_url());
+        var monitor = new Monitor(req.name(),req.intervalSeconds(),req.graceSeconds(),req.webhookUrl());
         return MonitorResponse.from(repo.save(monitor));
     }
     
@@ -45,11 +54,19 @@ public class MonitorController {
     @Transactional
     public void ping(@PathVariable UUID token) {
         var monitor = repo.findByPingToken(token).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-                monitor.ping();        
+        if(monitor.getStatus() == MonitorStatus.DOWN){
+            incidents.findByMonitorIdAndResolvedAtIsNull(monitor.getId())
+            .ifPresent(Incident::resolve);
+        }
+                monitor.ping();    
+                
+   var deadline = Instant.now()
+        .plusSeconds(monitor.getIntervalSeconds() + monitor.getGraceSeconds());
+deadlines.schedule(monitor.getId(), deadline);
     }
     
     @GetMapping("/api/monitors/{id}")
-    public MonitorResponse getMethodName(@PathVariable Long id) {
+    public MonitorResponse getMonitor(@PathVariable Long id) {
      return repo.findById(id).map(MonitorResponse::from).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
     

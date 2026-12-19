@@ -7,8 +7,8 @@ import com.sprinsec.pulse_api.entity.MonitorStatus;
 
 public record MonitorResponse(Long id, String name, UUID pingToken,
                               MonitorStatus status, Instant lastPingAt) {
-    static MonitorResponse from(Monitor m) {
-        return new MonitorResponse(m.getId(), m.getName(), m.getPing_token(),
-                m.getStatus(), m.getLast_ping_at());
+    public static MonitorResponse from(Monitor m) {
+        return new MonitorResponse(m.getId(), m.getName(), m.getPingToken(),
+            m.getStatus(), m.getLastPingAt());
     }
 }

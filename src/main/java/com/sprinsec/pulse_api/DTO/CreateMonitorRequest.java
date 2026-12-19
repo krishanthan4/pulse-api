@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 
 public record CreateMonitorRequest (
     @NotBlank @Size(max = 100) String name,
-    @Positive int interval_seconds,
-    @PositiveOrZero int grace_seconds,
-    @NotBlank @URL String webhook_url
+    @Positive int intervalSeconds,
+    @PositiveOrZero int graceSeconds,
+    @NotBlank @URL String webhookUrl
 ) {}

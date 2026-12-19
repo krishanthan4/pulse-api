@@ -24,27 +24,31 @@ public class Monitor {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private UUID ping_token;
-    private int interval_seconds;
-    private int grace_seconds;
-    private String webhook_url;
+    private UUID pingToken;
+    private int intervalSeconds;
+    private int graceSeconds;
+    private String webhookUrl;
     @Enumerated(EnumType.STRING)
     private MonitorStatus status;
-    private Instant last_ping_at;
-    private Instant created_at;
+    private Instant lastPingAt;
+    private Instant createdAt;
     
-    public Monitor(String name,int interval_seconds,int grace_seconds,String webhook_url) {
+    public Monitor(String name, int intervalSeconds, int graceSeconds, String webhookUrl) {
         this.name = name;
-        this.interval_seconds = interval_seconds;
-        this.grace_seconds = grace_seconds;
-        this.webhook_url = webhook_url;
-        this.ping_token = UUID.randomUUID();
+        this.intervalSeconds = intervalSeconds;
+        this.graceSeconds = graceSeconds;
+        this.webhookUrl = webhookUrl;
+        this.pingToken = UUID.randomUUID();
         this.status = MonitorStatus.NEW;
-        this.created_at = Instant.now();
+        this.createdAt = Instant.now();
     }
 
     public void ping(){
-        this.last_ping_at = Instant.now();
+        this.lastPingAt = Instant.now();
         this.status = MonitorStatus.UP;
+    }
+
+    public void markDown(){
+        this.status = MonitorStatus.DOWN;
     }
 }
