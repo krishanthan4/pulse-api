@@ -16,6 +16,8 @@ services:
     ports: ["8080","8080"]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pulse
+      SPRING_DATASOURCE_USERNAME: pulse
+      SPRING_DATASOURCE_PASSWORD: pulse
       SPRING_DATA_REDIS_HOST: redis
     depends_on: [postgres, redis]
     restart: on-failure
